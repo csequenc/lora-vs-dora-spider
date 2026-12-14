@@ -47,3 +47,9 @@ See [`experiment/README.md`](experiment/README.md) for details.
 - Liu et al., 2024. DoRA: Weight-Decomposed Low-Rank Adaptation.
 - Hu et al., 2021. LoRA: Low-Rank Adaptation of Large Language Models.
 - Yu et al., 2018. Spider: A Large-Scale Human-Labeled Dataset for Complex and Cross-Domain Semantic Parsing and Text-to-SQL Task.
+
+## Evaluator checks
+
+Run `python -m unittest experiment.test_sql` from the repository root. The standalone evaluator opens SQLite files read-only and compares sets of result rows. This ignores row order and duplicate counts. Invalid predictions score zero. A failed reference query stops evaluation so a missing database cannot inflate accuracy. The bundled tokenizer lives in `tokenizer/`.
+
+These checks apply to future CLI runs. The archived experiment outputs are unchanged.
