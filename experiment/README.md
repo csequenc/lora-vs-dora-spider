@@ -35,7 +35,19 @@ A gap of about one point, with LoRA slightly ahead. A single-seed, 300-example c
 | LoRA correct, DoRA wrong | 17 | 5.7% |
 | DoRA correct, LoRA wrong | 14 | 4.7% |
 
-LoRA and DoRA agree (both right or both wrong) on 89.7% of examples. The aggregate gap comes down to a net difference of 3 examples out of 300. An exact McNemar test on the 17 vs 14 discordant pairs gives p = 0.72 (seed 42 only; this test was not run for seeds 43 and 44).
+LoRA and DoRA agree (both right or both wrong) on 89.7% of examples. The aggregate gap comes down to a net difference of 3 examples out of 300. An exact McNemar test on the 17 vs 14 discordant pairs gives p = 0.72 for seed 42.
+
+### Paired checks across seeds
+
+Run `python experiment/compare_seeds.py` from the repository root. The script checks that each file contains the same 300 question, database and reference SQL triples, then compares the archived correctness flags.
+
+| Seed | LoRA only | DoRA only | Agreement | Exact two-sided McNemar p |
+| --- | ---: | ---: | ---: | ---: |
+| 42 | 17 | 14 | 89.67% | 0.7201 |
+| 43 | 24 | 12 | 88.00% | 0.0652 |
+| 44 | 18 | 19 | 87.67% | 1.0000 |
+
+These exploratory p-values are unadjusted. All seeds reuse the same questions, so pooling them as 900 independent examples would overstate the evidence. A nonsignificant result does not establish equivalence.
 
 ### Breakdown by query complexity (seed 42)
 
@@ -107,7 +119,7 @@ At rank 8, on a 1.5B model, with 3,000 fine-tuning examples on Spider text-to-SQ
 ## Limitations
 
 - **Small evaluation set.** With n=300 and accuracy near 0.42, the 95% interval on a single accuracy is about ±5.6 points, so this study cannot resolve differences of a few points. Only 300 of Spider's dev examples were used.
-- **Little formal testing.** A McNemar test was computed for seed 42 only. Three seeds is a small sample for estimating seed variance.
+- **Little formal testing.** The paired tests assess disagreement within each seed. Three seeds is a small sample for estimating seed variance.
 - **Only rank 8 tested.** Whether DoRA's advantage depends on rank remains open; ranks 16 and 32 were not run, due to compute constraints on free-tier Colab/Kaggle sessions.
 - **Single model, single task, 4-bit base.** Results are specific to Qwen2.5-1.5B (NF4-quantized) on Spider text-to-SQL and should not be assumed to hold for larger models, other tasks, or full-precision training.
 - **Complexity buckets are a proxy,** not Spider's official difficulty labels, which were not available in the HuggingFace version used.
@@ -119,7 +131,7 @@ At rank 8, on a 1.5B model, with 3,000 fine-tuning examples on Spider text-to-SQ
 
 - `lora_vs_dora_spider.ipynb`: training script. Set `RANK`, `USE_DORA` and `SEED` in the config cell and run top to bottom.
 - `evaluate.py`: loads a trained adapter and computes execution accuracy without retraining.
-- `compare_seeds.py`: merges per-example LoRA/DoRA predictions for a given seed into the full comparison table (agreement breakdown + complexity buckets).
+- `compare_seeds.py` reads the archived comparison tables and reports paired outcomes and exact McNemar tests.
 - `results_log.csv`: aggregate accuracy for every run (all ranks, methods and seeds tested).
 - `per_example_comparison_seed{42,43,44}.csv`: full per-example predictions and correctness for each seed.
 - `predictions_{lora,dora}_seed{43,44}.csv`: raw per-example predictions before merging, for seeds 43 and 44.

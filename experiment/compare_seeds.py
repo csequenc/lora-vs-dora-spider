@@ -1,7 +1,15 @@
 """Recompute paired outcomes from archived Spider predictions, without a GPU."""
 
 import csv
+from math import comb
 from pathlib import Path
+
+
+def exact_mcnemar(wins, losses):
+    """Two-sided binomial test conditional on the number of discordant pairs."""
+    n = wins + losses
+    tail = sum(comb(n, k) for k in range(min(wins, losses) + 1))
+    return min(1.0, 2 * tail / (2 ** n))
 
 
 def flag(value):
@@ -32,7 +40,7 @@ def summarize(path):
 
 def main():
     reference = None
-    print("Seed   LoRA     DoRA     LoRA only   DoRA only   Agreement")
+    print("Seed   LoRA     DoRA     LoRA only   DoRA only   Agreement   Exact p")
     for seed in (42, 43, 44):
         path = Path(__file__).with_name(f"per_example_comparison_seed{seed}.csv")
         examples, metrics = summarize(path)
@@ -40,7 +48,8 @@ def main():
             raise ValueError(f"Seed {seed} uses different evaluation examples")
         reference = examples
         left, right, wins, losses, agreement = metrics
-        print(f"{seed:4}   {left:.2%}   {right:.2%}   {wins:9}   {losses:9}   {agreement:9.2%}")
+        print(f"{seed:4}   {left:.2%}   {right:.2%}   {wins:9}   {losses:9}   {agreement:9.2%}   "
+              f"{exact_mcnemar(wins, losses):.4f}")
 
 
 if __name__ == "__main__":
