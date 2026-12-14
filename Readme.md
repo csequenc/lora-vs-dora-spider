@@ -31,7 +31,7 @@ Full methodology, per-example analysis and limitations are in [`experiment/READM
 
 1. Open `experiment/lora_vs_dora_spider.ipynb` and set `RANK`, `USE_DORA` and `SEED` in the config cell. Run top to bottom.
 2. To evaluate an already trained adapter without retraining, run `experiment/evaluate.py`.
-3. To rebuild the per-seed comparison tables, run `experiment/compare_seeds.py`.
+3. Run `python experiment/compare_seeds.py` to recompute paired accuracy, exclusive wins and agreement from the archived correctness flags. This checks example alignment across seeds without running SQL or downloading a model. Agreement includes cases where both methods fail.
 
 See [`experiment/README.md`](experiment/README.md) for details.
 
