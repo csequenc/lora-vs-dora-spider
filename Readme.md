@@ -1,5 +1,7 @@
 # LoRA vs. DoRA: From Mechanism to Experiment
 
+[Results by seed and paired statistical tests](RESULTS.md) · [Experiment setup and artifacts](experiment/README.md)
+
 Do DoRA's reported gains over LoRA show up at small scale? This repository has two parts: a from-scratch implementation of both methods to understand the mechanism, and a controlled experiment fine-tuning Qwen2.5-1.5B on Spider text-to-SQL.
 
 ## Finding
